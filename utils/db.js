@@ -1,15 +1,13 @@
 const mysql=require("mysql2/promise")
-const dotenv=require("dotenv")
+require("dotenv").config()
 
-dotenv.config()
-
-const db=mysql.createPool({
-    host:process.env.Db_host,
-    port:process.env.Db_port,
-    password:process.env.Db_password,
-    user:process.env.Db_username,
-    database:process.env.Db_database,
-    connctionLimit:10,
+const db= mysql.createPool({
+    host:process.env.DB_HOST,
+    port:process.env.DB_PORT,
+    password:process.env.DB_PASSWORD,
+    user:process.env.DB_USER,
+    database:process.env.DB_APPDB,
+    connectionLimit:10,
     waitForConnections:true
 })
 

@@ -3,7 +3,7 @@ const db = require("../utils/db")
 const { success, error } = require("../utils/apiResponse")
 const { authenticate, authorize } = require('../auth')
 const jwt = require('jsonwebtoken')
-
+const bcrypt=require('bcrypt')
 
 const router = express.Router()
 
@@ -28,7 +28,9 @@ router.get('/:userid',authenticate, async (req, res) => {
 router.post('/',authenticate,authorize("ADMIN"), async (req, res) => {
     const sql = "insert into users values(?,?,?,?,?,?,?,?)"
     const { user_id, name, email, password, phone, designation, role, status } = req.body
-    const [result] = await db.execute(sql, [user_id, name, email, password, phone, designation, role, status])
+
+    const hashpass=await bcrypt.hash(password,10)
+    const [result] = await db.execute(sql, [user_id, name, email, hashpass, phone, designation, role, status])
     if (result.affectedRows === 1) {
         res.json("User Saved")
     }
@@ -55,7 +57,9 @@ router.post('/signin', async (req, res) => {
     return
 }       
 
-    if (user.password === password) {
+    const encpass=user.password
+    const ismatch=await bcrypt.compare(password,encpass)
+    if (ismatch) {
         const token = jwt.sign({ id: user.user_id, role: user.role }, process.env.JWT_SECRET)
         res.json(success({
             token,

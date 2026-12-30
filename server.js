@@ -5,7 +5,7 @@ dotenv.config()
 const userRouter=require("./routers/userRouters")
 const courseRouter=require("./routers/courseRouters")
 const moduleRouter=require("./routers/moduleRouter")
-const dasboardRouter=require("./routers/AdminDashboard")
+const dasboardRouter=require("./routers/Dashboard")
 const app= express()
 
 app.use(express.json())

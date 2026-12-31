@@ -6,6 +6,7 @@ const userRouter=require("./routers/userRouters")
 const courseRouter=require("./routers/courseRouters")
 const moduleRouter=require("./routers/moduleRouter")
 const dasboardRouter=require("./routers/Dashboard")
+const scheduleRouter=require("./routers/scheduleRouter")
 const staffRouter=require('./routers/staffRouter')
 const app= express()
 
@@ -14,6 +15,7 @@ app.use("/users",userRouter)
 app.use("/courses",courseRouter)
 app.use("/modules",moduleRouter)
 app.use("/dashboard",dasboardRouter)
+app.use("/schedules",scheduleRouter)
 app.use("/staff",staffRouter)
 
 app.listen(process.env.PORT,(err)=>{

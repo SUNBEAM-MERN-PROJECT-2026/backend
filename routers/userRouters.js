@@ -11,32 +11,32 @@ const router = express.Router()
 router.get('/', authenticate, authorize("ADMIN"), async (req, res) => { 
     const sql = "Select * from users"
     const [result] = await db.execute(sql)
-    res.json(result)
+    res.json(success(result))
 })
 
 router.get('/:userid',authenticate, async (req, res) => {
     if (req.user.role !== "ADMIN" &&
         req.user.id !== Number(req.params.userid)) {
 
-        return res.status(403).json(error("Forbidden"))
+        return res.json(error("Forbidden"))
     }
     const sql = "Select * from users where user_id=?"
     const [result] = await db.execute(sql, [req.params.userid])
-    res.json(result)
+    res.json(success(result))
 })
 
 router.post('/',authenticate,authorize("ADMIN"), async (req, res) => {
-    const sql = "insert into users values(?,?,?,?,?,?,?,?)"
     const { user_id, name, email, password, phone, designation, role, status } = req.body
+    const [existing] = await db.execute("select * from users where email=?", [email])
+    if (existing.length > 0) {
+        return res.json(error("Email Already exist"))
+    }
+    const sql = "insert into users values(?,?,?,?,?,?,?,?)"
 
     const hashpass=await bcrypt.hash(password,10)
     const [result] = await db.execute(sql, [user_id, name, email, hashpass, phone, designation, role, status])
-    if (result.affectedRows === 1) {
-        res.json("User Saved")
-    }
-    else {
-        res.json("User not saved")
-    }
+    res.json(success({count:result.affectedRows}))
+    
 })
 
 router.post('/signin', async (req, res) => {
@@ -84,34 +84,19 @@ router.put('/:userid',authenticate,authorize("ADMIN"), async (req, res) => {
     const sql = "update users set name=?, email=?, password=?, phone=?, designation=?, role=?, status=? where user_id=?"
     const { name, email, password, phone, designation, role, status } = req.body
     const [result] = await db.execute(sql, [name, email, password, phone, designation, role, status, req.params.userid])
-    if (result.affectedRows === 1) {
-        res.json("User updated")
-    }
-    else {
-        res.json("User not updated")
-    }
+    res.json(success({count:result.affectedRows}))
 })
 
 router.patch('/:userid/newstatus/:status',authenticate,authorize("ADMIN"), async (req, res) => {
     const sql = "update users set status=? where user_id=?"
     const [result] = await db.execute(sql, [req.params.status, req.params.id])
-    if (result.affectedRows === 1) {
-        res.json("User status updated")
-    }
-    else {
-        res.json("User status not updated")
-    }
+    res.json(success({count:result.affectedRows}))
 })
 
 router.delete('/',authenticate,authorize("ADMIN","STAFF"), async (req, res) => {
     const sql = "update users SET status='INACTIVE' WHERE user_id=?"
     const [result] = await db.execute(sql, [req.user.id])
-    if (result.affectedRows === 1) {
-        res.json("User deactivated successfully")
-    }
-    else {
-        res.json("User not deactivated")
-    }
+    res.json(success({count:result.affectedRows}))
 })
 
 

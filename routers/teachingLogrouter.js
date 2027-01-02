@@ -20,7 +20,7 @@ router.post("/add", authenticate, authorize("STAFF"), async (req, res) => {
     const staffId = req.user.id
 
 
-    // Query 1: Check schedule ownership
+   
 
     const sql = `SELECT * FROM schedules
                  WHERE schedule_id=? AND staff_id=?`
@@ -33,7 +33,6 @@ router.post("/add", authenticate, authorize("STAFF"), async (req, res) => {
     }
 
 
-    // Query 2: Check duplicate teaching log
 
     const sql2 = "SELECT * FROM teaching_logs WHERE schedule_id=?"
 
@@ -45,7 +44,7 @@ router.post("/add", authenticate, authorize("STAFF"), async (req, res) => {
     }
 
 
-    // Query 3: Insert teaching log
+   
 
     const sql3 = `INSERT INTO teaching_logs
                   (schedule_id, staff_id, topics_covered,
@@ -217,7 +216,7 @@ router.put("/:logId/review", authenticate, authorize("ADMIN"), async (req,res)=>
         }
     }
 
-    // Reject teaching log
+    
     else if(status === "rejected"){
 
         if(typeof rejectionReason !== "string" || !rejectionReason.trim()){
@@ -247,7 +246,6 @@ router.put("/:logId/review", authenticate, authorize("ADMIN"), async (req,res)=>
         }
     }
 
-    // Invalid status
     else{
         res.status(400).json(error("Invalid status"))
     }
